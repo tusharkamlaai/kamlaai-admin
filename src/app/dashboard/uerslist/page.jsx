@@ -4,11 +4,13 @@ import APIKey from "@/constant";
 import Token from "@/token";
 import axios from "axios";
 import React, { useEffect, useState } from "react";
+import Swal from "sweetalert2";
 
 const page = () => {
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
   const [currentPage, setCurrentPage] = useState(1);
   const [data, setdata] = useState([]);
+  // const [loading, setLoading] = useState(true);
   const itemsPerPage = 5;
 
   // Sort data
@@ -51,12 +53,33 @@ const page = () => {
         },
       })
       .then((res) => {
-        console.log(res.data.users);
+        console.log(res.data.users[0].id, "22");
         setdata(res.data.users);
       })
       .catch((err) => {
         console.log(err);
       });
+  };
+
+  const handleDelete = (id) => {
+    axios
+      .delete(`http://localhost:8080/api/admin/users/${id}`, {
+        headers: {
+          Authorization: `Bearer ${Token}`,
+        },
+      })
+      .then((res) => {
+        console.log(res);
+        Swal.fire({
+          title: "User Deleted Successfully",
+          icon: "success",
+        });
+        getUserList();
+      })
+      .catch((err) => {
+        console.log(err);
+      })
+     
   };
 
   return (
@@ -74,7 +97,6 @@ const page = () => {
                 <span className="font-medium">Email:</span>
                 <span className="text-blue-600">{item.email}</span>
               </div>
-              
             </div>
           ))}
         </div>
@@ -102,23 +124,30 @@ const page = () => {
                     <span>{sortConfig.direction === "asc" ? "↑" : "↓"}</span>
                   )}
                 </th>
-              
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer">
+                  Action
+                </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {paginatedData.map((item, index) => (
                 <tr key={index} className="hover:bg-gray-50">
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="font-medium text-gray-900">
-                      {item.name}
-                    </div>
+                    <div className="font-medium text-gray-900">{item.name}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="font-medium text-gray-900">
                       {item.email}
                     </div>
                   </td>
-                 
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <button
+                      className="font-medium text-red-600 cursor-pointer"
+                      onClick={() => handleDelete(item.id)}
+                    >
+                     Delete
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>

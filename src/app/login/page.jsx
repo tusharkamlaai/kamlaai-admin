@@ -11,29 +11,54 @@ const LoginPage = () => {
   const router = useRouter();
   const [email, setemail] = useState("");
   const [password, setpassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLoginSubmit = (e) => {
+  // const handleLoginSubmit = (e) => {
+  //   e.preventDefault();
+
+  //   let data = {
+  //     email: email,
+  //     password: password,
+  //   };
+  //   axios
+  //     .post(`${APIKey}/api/auth/login`, data)
+  //     .then((res) => {
+  //       console.log(res);
+  //       localStorage.setItem("adminToken", res.data.token);
+  //       Cookies.set("adminToken", res.data.token);
+  //       setTimeout(() => {
+  //         window.location.href='/dashboard'
+  //       }, 3000);
+  //       toast.success("Successfully Login!");
+  //     })
+  //     .catch((err) => {
+  //       console.log(err);
+  //       toast.error("Please check ID or Password");
+  //     });
+  // };
+
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
 
     let data = {
       email: email,
       password: password,
     };
-    axios
-      .post(`${APIKey}/api/auth/login`, data)
-      .then((res) => {
-        console.log(res);
-        localStorage.setItem("adminToken", res.data.token);
-        Cookies.set("adminToken", res.data.token);
-        setTimeout(() => {
-          window.location.href='/dashboard'
-        }, 3000);
-        toast.success("Successfully Login!");
-      })
-      .catch((err) => {
-        console.log(err);
-        toast.error("Please check ID or Password");
-      });
+    try {
+      setLoading(true);
+      let res = await axios.post(`${APIKey}/api/auth/login`, data);
+
+      console.log(res);
+      localStorage.setItem("adminToken", res.data.token);
+      Cookies.set("adminToken", res.data.token);
+      window.location.href = "/dashboard";
+      toast.success("Successfully Login!");
+    } catch (error) {
+      toast.error("Please check ID or Password");
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -90,10 +115,11 @@ const LoginPage = () => {
             </div>
             <div>
               <button
+                disabled={loading}
                 type="submit"
-                className="w-full cursor-pointer flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                className={`w-full cursor-pointer flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white ${loading ? "bg-red-600" : " bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"}`}
               >
-                Sign in
+                {loading ? "Submiting..." : "Sign in"}
               </button>
             </div>
           </form>
